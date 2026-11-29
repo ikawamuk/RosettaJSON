@@ -1,4 +1,7 @@
+
 module Main where
+import Control.Applicative
+import Data.Char (isSpace, isDigit)
 
 data JsonValue = JsonNull
                | JsonBool Bool
@@ -20,6 +23,7 @@ instance Applicative Parser where
                                 p1 input >>= \(rest1, f) ->
                                   p2 rest1 >>= \(rest2, x) ->
                                     Just (rest2, f x)
+
 
 instance Alternative Parser where
   empty = Parser $ \_ -> Nothing
@@ -54,10 +58,23 @@ stringLiteral :: Parser String
 stringLiteral =
   charP '"' *> spanP (/= '"') <* charP '"'
 
+ws :: Parser String
+ws = spanP isSpace
+
+sepBy :: Parser a -> Parser b -> Parser [b]
+sepBy sep element =
+      (:) <$> element <*> many (sep *> element)
+  <|> pure []
+
+pairP :: Parser (String, JsonValue)
+pairP =
+  (,) <$> stringLiteral
+      <*> (ws *> charP ':' *> ws *> jsonValue)
+
 -- JsonParser
 
 jsonNull :: Parser JsonValue
-jsonNull = jsonNull = JsonNull <$ stringP "null"
+jsonNull = JsonNull <$ stringP "null"
 
 jsonBool :: Parser JsonValue
 jsonBool = (JsonBool True  <$ stringP "true") <|> (JsonBool False <$ stringP "false")
@@ -69,13 +86,33 @@ jsonNumber =
 jsonString :: Parser JsonValue
 jsonString = JsonString <$> stringLiteral
 
+jsonArray :: Parser JsonValue
+jsonArray =
+  JsonArray <$> (
+    charP '['
+    *> ws
+    *> sepBy (ws *> charP ',' <* ws) jsonValue
+    <* ws
+    <* charP ']'
+  )
 
+jsonObject :: Parser JsonValue
+jsonObject =
+  JsonObject <$> (
+    charP '{'
+    *> ws
+    *> sepBy (ws *> charP ',' <* ws) pairP
+    <* ws
+    <* charP '}'
+  )
 
 jsonValue :: Parser JsonValue
 jsonValue = jsonNull
         <|> jsonBool
         <|> jsonNumber
         <|> jsonString
+        <|> jsonArray
+        <|> jsonObject
 
 
 main :: IO()
