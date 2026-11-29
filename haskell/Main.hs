@@ -26,6 +26,8 @@ instance Alternative Parser where
   (Parser p1) <|> (Parser p2) = Parser $ \input ->
     p1 input <|> p2 input
 
+-- sub parser
+
 charP :: Char -> Parser Char
 charP x = Parser $ \input ->
           case input of
@@ -36,15 +38,35 @@ charP x = Parser $ \input ->
 stringP :: String -> Parser String
 stringP = sequenceA . map charP
 
+spanP :: (Char -> Bool) -> Parser String
+spanP f = Parser $ \input ->
+  let (token, rest) = span f input
+  in Just (rest, token)
+
+notNull :: Parser [a] -> Parser [a]
+notNull (Parser p) = Parser $ \input ->
+  p input >>= \(rest, xs) ->
+    if null xs
+      then Nothing
+      else Just (rest, xs)
+
+-- JsonParser
+
 jsonNull :: Parser JsonValue
 jsonNull = jsonNull = JsonNull <$ stringP "null"
 
 jsonBool :: Parser JsonValue
 jsonBool = (JsonBool True  <$ stringP "true") <|> (JsonBool False <$ stringP "false")
 
+jsonNumber :: Parser JsonValue
+jsonNumber =
+  JsonNumber . read <$> notNull (spanP isDigit)
 
 jsonValue :: Parser JsonValue
-jsonValue = jsonNull <|> jsonBool
+jsonValue = jsonNull
+        <|> jsonBool
+        <|> jsonNumber
+
 
 main :: IO()
 main = undefined
