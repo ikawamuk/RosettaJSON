@@ -50,6 +50,10 @@ notNull (Parser p) = Parser $ \input ->
       then Nothing
       else Just (rest, xs)
 
+stringLiteral :: Parser String
+stringLiteral =
+  charP '"' *> spanP (/= '"') <* charP '"'
+
 -- JsonParser
 
 jsonNull :: Parser JsonValue
@@ -62,10 +66,16 @@ jsonNumber :: Parser JsonValue
 jsonNumber =
   JsonNumber . read <$> notNull (spanP isDigit)
 
+jsonString :: Parser JsonValue
+jsonString = JsonString <$> stringLiteral
+
+
+
 jsonValue :: Parser JsonValue
 jsonValue = jsonNull
         <|> jsonBool
         <|> jsonNumber
+        <|> jsonString
 
 
 main :: IO()
