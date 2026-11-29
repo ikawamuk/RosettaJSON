@@ -1,12 +1,4 @@
-# JSON Parser / Haskell
+# Haskell
 
-## 機能
-- パーサ
-- ジェネレータ
-- アクセサ
-
-## 備考
-- モジュールは Prelude のみを許容する
-
-## 参考
-- [Galoisinc/json](https://github.com/GaloisInc/json)
+## reference
+- [JSON Parser 100% From Scratch in Haskell (only 111 lines) - Tsoding](https://youtu.be/N9RUqGYuGfw?si=lXF0lZfluPDrNEgw)
