@@ -12,6 +12,8 @@
 !c/**/Makefile
 
 !haskell/**/*.hs
+!haskell/Makefile
+!test/haskell/Main.hs
 !haskell/*.cabal
 !haskell/cabal.project
 !haskell/LICENSE

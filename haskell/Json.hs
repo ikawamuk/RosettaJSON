@@ -1,5 +1,5 @@
 
-module Main where
+module Json where
 import Control.Applicative
 import Data.Char (isSpace, isDigit)
 
@@ -71,6 +71,11 @@ pairP =
   (,) <$> stringLiteral
       <*> (ws *> charP ':' *> ws *> jsonValue)
 
+parseFile :: FilePath -> Parser a -> IO (Maybe a)
+parseFile path parser = do
+  input <- readFile path
+  return (snd <$> runParser parser input)
+
 -- JsonParser
 
 jsonNull :: Parser JsonValue
@@ -113,9 +118,3 @@ jsonValue = jsonNull
         <|> jsonString
         <|> jsonArray
         <|> jsonObject
-
-
-main :: IO()
-main = undefined
-
-
